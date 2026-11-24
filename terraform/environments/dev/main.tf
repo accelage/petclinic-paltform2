@@ -20,24 +20,26 @@ module "vpc" {
   tags = {}
 }
 
-# Import EKS module (uncomment after VPC is working)
-# module "eks" {
-#   source = "../../modules/eks"
-#
-#   project      = var.project
-#   environment  = var.environment
-#   aws_region   = var.aws_region
-#   vpc_id       = module.vpc.vpc_id
-#   subnet_ids   = module.vpc.subnet_ids
-#
-#   eks_cluster_version = var.eks_cluster_version
-#   eks_node_instance_type = var.eks_node_instance_type
-#   eks_node_desired_size = var.eks_node_desired_size
-#   eks_node_min_size = var.eks_node_min_size
-#   eks_node_max_size = var.eks_node_max_size
-#
-#   tags = {}
-# }
+# Import EKS module
+module "eks" {
+  source = "../../modules/eks"
+
+  project                = var.project
+  environment            = var.environment
+  aws_region             = var.aws_region
+  vpc_id                 = module.vpc.vpc_id
+  subnet_ids             = module.vpc.subnet_ids
+  cluster_sg_id          = module.vpc.eks_cluster_sg_id
+  node_sg_id             = module.vpc.eks_node_sg_id
+
+  eks_cluster_version    = var.eks_cluster_version
+  eks_node_instance_type = var.eks_node_instance_type
+  eks_node_desired_size  = var.eks_node_desired_size
+  eks_node_min_size      = var.eks_node_min_size
+  eks_node_max_size      = var.eks_node_max_size
+
+  tags = {}
+}
 
 # Import ECR module (uncomment after EKS is working)
 # module "ecr" {
