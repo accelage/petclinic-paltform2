@@ -42,3 +42,8 @@ output "node_security_group_id" {
   description = "Node security group ID"
   value       = var.node_sg_id
 }
+
+output "kubeconfig_command" {
+  description = "Command to update kubeconfig for kubectl access"
+  value       = "aws eks update-kubeconfig --name ${aws_eks_cluster.main.name} --region ${var.aws_region}"
+}
