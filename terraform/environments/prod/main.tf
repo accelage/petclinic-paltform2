@@ -41,17 +41,17 @@ module "eks" {
   tags = {}
 }
 
-# Import ECR module (uncomment after EKS is working)
-# module "ecr" {
-#   source = "../../modules/ecr"
-#
-#   project         = var.project
-#   environment     = var.environment
-#   service_names   = var.service_names
-#   tag_mutability  = "IMMUTABLE"
-#
-#   tags = {}
-# }
+# Import ECR module
+module "ecr" {
+  source = "../../modules/ecr"
+
+  project         = var.project
+  environment     = var.environment
+  service_names   = var.service_names
+  tag_mutability  = "IMMUTABLE"
+
+  tags = {}
+}
 
 # Import RDS module (uncomment after VPC is working)
 # module "rds" {

@@ -50,11 +50,11 @@ output "route_table_id" {
 #   value       = module.eks.oidc_provider_arn
 # }
 
-# ECR Outputs (uncomment when ECR module is enabled)
-# output "ecr_repository_urls" {
-#   description = "Map of service names to ECR repository URLs"
-#   value       = module.ecr.repository_urls
-# }
+# ECR Outputs
+output "ecr_repository_urls" {
+  description = "Map of service names to ECR repository URLs"
+  value       = module.ecr.repository_urls
+}
 
 # RDS Outputs (uncomment when RDS module is enabled)
 # output "rds_endpoint" {
