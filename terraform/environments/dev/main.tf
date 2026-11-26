@@ -53,22 +53,22 @@ module "ecr" {
   tags = {}
 }
 
-# Import RDS module (uncomment after VPC is working)
-# module "rds" {
-#   source = "../../modules/rds"
-#
-#   project      = var.project
-#   environment  = var.environment
-#   vpc_id       = module.vpc.vpc_id
-#   subnet_ids   = module.vpc.subnet_ids
-#   eks_node_security_group_id = module.eks.node_security_group_id
-#
-#   db_instance_class   = var.db_instance_class
-#   db_allocated_storage = var.db_allocated_storage
-#   db_name             = var.db_name
-#
-#   tags = {}
-# }
+# Import RDS module
+module "rds" {
+  source = "../../modules/rds"
+
+  project                 = var.project
+  environment             = var.environment
+  subnet_ids              = module.vpc.subnet_ids
+  security_group_id       = module.vpc.rds_sg_id
+  instance_class          = var.db_instance_class
+  allocated_storage       = var.db_allocated_storage
+  backup_retention_period = 7
+  skip_final_snapshot     = true
+  deletion_protection     = false
+
+  tags = {}
+}
 
 # Import DNS module (uncomment after EKS is working)
 # module "dns" {
