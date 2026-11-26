@@ -3,16 +3,52 @@
 # Build and push Docker images for all 8 Petclinic microservices to ECR for ARM64 (Graviton t4g nodes).
 # Uses Maven to build JARs, then docker buildx to build multi-arch/ARM64 images.
 #
-# Usage: ./scripts/build-push-ecr.sh [--region eu-central-1] [--env dev] [--tag v1.0.0]
+# Usage:
+#   ./scripts/build-push-ecr.sh [OPTIONS]
+#
+# Options:
+#   --app-repo  PATH    Path to spring-petclinic-microservices repo (default: ../spring-petclinic-microservices)
+#   --region    REGION  AWS region (default: eu-central-1)
+#   --env       ENV     Target environment: dev or prod (default: dev)
+#   --tag       TAG     Image tag to push (default: v1.0.0)
+#   --help              Show this help message and exit
+#
+# Examples:
+#   ./scripts/build-push-ecr.sh
+#   ./scripts/build-push-ecr.sh --app-repo ../spring-petclinic-microservices --env dev --tag v1.0.0
+#   ./scripts/build-push-ecr.sh --env prod --tag a1b2c3d --region eu-central-1
 
 set -euo pipefail
 
+usage() {
+  echo ""
+  echo "Usage: $0 [OPTIONS]"
+  echo ""
+  echo "Options:"
+  echo "  --app-repo  PATH    Path to spring-petclinic-microservices repo"
+  echo "                      (default: ../spring-petclinic-microservices)"
+  echo "  --region    REGION  AWS region (default: eu-central-1)"
+  echo "  --env       ENV     Target environment: dev or prod (default: dev)"
+  echo "  --tag       TAG     Image tag to push (default: v1.0.0)"
+  echo "  --help              Show this help message and exit"
+  echo ""
+  echo "Examples:"
+  echo "  $0 --app-repo ../spring-petclinic-microservices --env dev --tag v1.0.0"
+  echo "  $0 --env prod --tag a1b2c3d"
+  echo ""
+}
+
+APP_REPO_DIR="../spring-petclinic-microservices"
 REGION="eu-central-1"
 ENVIRONMENT="dev"
 TAG="v1.0.0"
 
 while [[ $# -gt 0 ]]; do
   case $1 in
+    --app-repo)
+      APP_REPO_DIR="$2"
+      shift 2
+      ;;
     --region)
       REGION="$2"
       shift 2
@@ -25,16 +61,21 @@ while [[ $# -gt 0 ]]; do
       TAG="$2"
       shift 2
       ;;
+    --help|-h)
+      usage
+      exit 0
+      ;;
     *)
-      echo "Unknown option: $1"
+      echo "Error: Unknown option: $1"
+      usage
       exit 1
       ;;
   esac
 done
 
-APP_REPO_DIR="../spring-petclinic-microservices"
 if [ ! -d "$APP_REPO_DIR" ]; then
   echo "Error: Application repository not found at $APP_REPO_DIR"
+  echo "Use --app-repo to specify the correct path."
   exit 1
 fi
 
@@ -52,7 +93,7 @@ echo "=== Step 3: Setting up Docker Buildx ==="
 docker buildx inspect petclinic-builder >/dev/null 2>&1 || docker buildx create --name petclinic-builder --use
 docker buildx inspect --bootstrap
 
-# Services and their respective artifact names and ports
+# Services: "service-name:maven-artifact-name:port"
 SERVICES=(
   "config-server:spring-petclinic-config-server:8888"
   "discovery-server:spring-petclinic-discovery-server:8761"
@@ -67,28 +108,32 @@ SERVICES=(
 echo "=== Step 4: Building and pushing linux/arm64 images via docker buildx ==="
 for item in "${SERVICES[@]}"; do
   IFS=':' read -r service artifact port <<< "$item"
-  jar_path="$service/target/$artifact-*.jar"
+  jar_search="spring-petclinic-${service}/target/${artifact}-*.jar"
 
-  if ! ls $jar_path 1>/dev/null 2>&1; then
-    echo "Warning: JAR for $service not found at $jar_path. Skipping."
+  matching_jars=( $jar_search )
+  if [ ${#matching_jars[@]} -eq 0 ] || [ ! -f "${matching_jars[0]}" ]; then
+    echo "Warning: JAR for $service not found at $jar_search. Skipping."
     continue
   fi
 
-  echo "Building and pushing $service (Tag: $TAG, Port: $port)..."
+  jar_file="${matching_jars[0]}"
+  jar_base_name="$(basename "${jar_file%.jar}")"
 
-  jar_file=$(basename $(ls $jar_path))
-  jar_base_name="${jar_file%.jar}"
+  echo "Building and pushing $service (Tag: $TAG, Port: $port)..."
 
   docker buildx build \
     --platform linux/arm64 \
     --build-arg ARTIFACT_NAME="$jar_base_name" \
     --build-arg EXPOSED_PORT="$port" \
     -f docker/Dockerfile \
-    "$service/target" \
+    "spring-petclinic-${service}/target" \
     -t "${REGISTRY_PREFIX}/${service}:${TAG}" \
     --push
 
-  echo "✓ Successfully pushed ${REGISTRY_PREFIX}/${service}:${TAG}"
+  echo "✓ Pushed ${REGISTRY_PREFIX}/${service}:${TAG}"
 done
 
+echo ""
 echo "=== All images built and pushed successfully! ==="
+echo "Registry: ${REGISTRY_PREFIX}"
+echo "Tag:      ${TAG}"
