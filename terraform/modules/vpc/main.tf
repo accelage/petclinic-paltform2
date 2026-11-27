@@ -172,6 +172,14 @@ resource "aws_security_group" "rds" {
   description = "RDS MySQL security group"
   vpc_id      = aws_vpc.main.id
 
+  egress {
+    description = "Allow all outbound traffic from RDS"
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
   tags = merge(
     var.tags,
     {
@@ -188,6 +196,16 @@ resource "aws_security_group_rule" "rds_ingress_node" {
   protocol                 = "tcp"
   security_group_id        = aws_security_group.rds.id
   source_security_group_id = aws_security_group.eks_node.id
+}
+
+resource "aws_security_group_rule" "rds_ingress_cluster" {
+  description              = "Allow MySQL access from EKS cluster security group"
+  type                     = "ingress"
+  from_port                = 3306
+  to_port                  = 3306
+  protocol                 = "tcp"
+  security_group_id        = aws_security_group.rds.id
+  source_security_group_id = aws_security_group.eks_cluster.id
 }
 
 # 4. ALB Security Group (HTTP/HTTPS from internet)
