@@ -173,11 +173,11 @@ resource "aws_security_group" "rds" {
   vpc_id      = aws_vpc.main.id
 
   egress {
-    description = "Allow all outbound traffic from RDS"
+    description = "Allow outbound traffic restricted to VPC CIDR (prevent data exfiltration)"
     from_port   = 0
     to_port     = 0
     protocol    = "-1"
-    cidr_blocks = ["0.0.0.0/0"]
+    cidr_blocks = [var.vpc_cidr]
   }
 
   tags = merge(

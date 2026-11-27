@@ -70,6 +70,17 @@ module "rds" {
   tags = {}
 }
 
+# Allow MySQL from EKS generated cluster/node security group
+resource "aws_security_group_rule" "rds_ingress_eks_generated" {
+  description              = "Allow MySQL access from EKS generated cluster and node security group"
+  type                     = "ingress"
+  from_port                = 3306
+  to_port                  = 3306
+  protocol                 = "tcp"
+  security_group_id        = module.vpc.rds_sg_id
+  source_security_group_id = module.eks.eks_generated_cluster_security_group_id
+}
+
 # Import DNS module (uncomment after EKS is working)
 # module "dns" {
 #   source = "../../modules/dns"

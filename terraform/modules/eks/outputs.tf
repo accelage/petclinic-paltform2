@@ -43,6 +43,11 @@ output "node_security_group_id" {
   value       = var.node_sg_id
 }
 
+output "eks_generated_cluster_security_group_id" {
+  description = "Security group created automatically by EKS for cluster and nodes"
+  value       = aws_eks_cluster.main.vpc_config[0].cluster_security_group_id
+}
+
 output "kubeconfig_command" {
   description = "Command to update kubeconfig for kubectl access"
   value       = "aws eks update-kubeconfig --name ${aws_eks_cluster.main.name} --region ${var.aws_region}"
