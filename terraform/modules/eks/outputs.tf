@@ -33,6 +33,11 @@ output "node_role_arn" {
   value       = aws_iam_role.node.arn
 }
 
+output "lb_controller_role_arn" {
+  description = "IAM role ARN for AWS Load Balancer Controller IRSA"
+  value       = aws_iam_role.lb_controller.arn
+}
+
 output "cluster_security_group_id" {
   description = "Cluster security group ID"
   value       = var.cluster_sg_id

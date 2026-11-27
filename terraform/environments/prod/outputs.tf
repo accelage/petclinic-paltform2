@@ -89,6 +89,11 @@ output "acm_certificate_arn" {
   value       = module.dns.certificate_arn
 }
 
+output "lb_controller_role_arn" {
+  description = "IAM role ARN for AWS Load Balancer Controller IRSA"
+  value       = module.eks.lb_controller_role_arn
+}
+
 # Secrets Outputs (uncomment when Secrets module is enabled)
 # output "rds_secret_arn" {
 #   description = "RDS credentials secret ARN"

@@ -304,3 +304,55 @@ resource "aws_eks_access_policy_association" "cluster_admin" {
     type = "cluster"
   }
 }
+
+# ==============================================================================
+# IRSA Role for AWS Load Balancer Controller (PETPLAT-29)
+# ==============================================================================
+
+data "aws_iam_policy_document" "lb_controller_assume_role" {
+  statement {
+    actions = ["sts:AssumeRoleWithWebIdentity"]
+    effect  = "Allow"
+
+    principals {
+      type        = "Federated"
+      identifiers = [aws_iam_openid_connect_provider.eks.arn]
+    }
+
+    condition {
+      test     = "StringEquals"
+      variable = "${replace(aws_iam_openid_connect_provider.eks.url, "https://", "")}:sub"
+      values   = ["system:serviceaccount:kube-system:aws-load-balancer-controller"]
+    }
+
+    condition {
+      test     = "StringEquals"
+      variable = "${replace(aws_iam_openid_connect_provider.eks.url, "https://", "")}:aud"
+      values   = ["sts.amazonaws.com"]
+    }
+  }
+}
+
+resource "aws_iam_role" "lb_controller" {
+  name = "petclinic-${var.environment}-lb-controller-role"
+
+  assume_role_policy = data.aws_iam_policy_document.lb_controller_assume_role.json
+
+  tags = merge(
+    var.tags,
+    {
+      Name = "petclinic-${var.environment}-lb-controller-role"
+    }
+  )
+}
+
+resource "aws_iam_policy" "lb_controller" {
+  name        = "petclinic-${var.environment}-AWSLoadBalancerControllerIAMPolicy"
+  description = "IAM policy for AWS Load Balancer Controller"
+  policy      = file("${path.module}/iam-policy-lb-controller.json")
+}
+
+resource "aws_iam_role_policy_attachment" "lb_controller" {
+  policy_arn = aws_iam_policy.lb_controller.arn
+  role       = aws_iam_role.lb_controller.name
+}

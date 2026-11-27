@@ -1,13 +1,7 @@
-# Route 53 Hosted Zone
-resource "aws_route53_zone" "main" {
-  name = var.domain_name
-
-  tags = merge(
-    var.tags,
-    {
-      Name = "petclinic-${var.environment}-zone"
-    }
-  )
+# Look up Existing Route 53 Hosted Zone (created externally, e.g. topedavidspetclinic.online)
+data "aws_route53_zone" "main" {
+  name         = var.domain_name
+  private_zone = false
 }
 
 # ACM Certificate for Wildcard Domain
@@ -31,7 +25,7 @@ resource "aws_acm_certificate" "cert" {
   )
 }
 
-# Route 53 DNS Validation Records
+# Route 53 DNS Validation Records in the existing hosted zone
 resource "aws_route53_record" "cert_validation" {
   for_each = {
     for dvo in aws_acm_certificate.cert.domain_validation_options : dvo.domain_name => {
@@ -46,7 +40,7 @@ resource "aws_route53_record" "cert_validation" {
   records         = [each.value.record]
   ttl             = 60
   type            = each.value.type
-  zone_id         = aws_route53_zone.main.zone_id
+  zone_id         = data.aws_route53_zone.main.zone_id
 }
 
 # ACM Certificate Validation
@@ -63,13 +57,13 @@ data "aws_lb" "ingress" {
     "elbv2.k8s.aws/cluster" = "petclinic-${var.environment}"
   }
 
-  depends_on = [aws_route53_zone.main]
+  depends_on = [data.aws_route53_zone.main]
 }
 
 # Route 53 Alias Record pointing to Kubernetes ALB
 resource "aws_route53_record" "alb_alias" {
   count   = var.create_dns_record ? 1 : 0
-  zone_id = aws_route53_zone.main.zone_id
+  zone_id = data.aws_route53_zone.main.zone_id
   name    = var.environment == "prod" ? var.domain_name : "petclinic-${var.environment}.${var.domain_name}"
   type    = "A"
 
