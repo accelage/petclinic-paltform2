@@ -81,17 +81,17 @@ resource "aws_security_group_rule" "rds_ingress_eks_generated" {
   source_security_group_id = module.eks.eks_generated_cluster_security_group_id
 }
 
-# Import DNS module (uncomment after EKS is working)
-# module "dns" {
-#   source = "../../modules/dns"
-#
-#   project      = var.project
-#   environment  = var.environment
-#   domain_name  = var.domain_name
-#   zone_id      = var.zone_id
-#
-#   tags = {}
-# }
+# Import DNS module
+module "dns" {
+  source = "../../modules/dns"
+
+  project           = var.project
+  environment       = var.environment
+  domain_name       = var.domain_name
+  create_dns_record = false
+
+  tags = {}
+}
 
 # Import Secrets module (uncomment after EKS is working)
 # module "secrets" {

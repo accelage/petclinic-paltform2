@@ -73,16 +73,21 @@ output "ecr_repository_urls" {
 #   value       = module.rds.db_name
 # }
 
-# DNS Outputs (uncomment when DNS module is enabled)
-# output "route53_zone_id" {
-#   description = "Route 53 hosted zone ID"
-#   value       = module.dns.zone_id
-# }
-#
-# output "acm_certificate_arn" {
-#   description = "ACM certificate ARN"
-#   value       = module.dns.certificate_arn
-# }
+# DNS Outputs
+output "route53_zone_id" {
+  description = "Route 53 hosted zone ID"
+  value       = module.dns.zone_id
+}
+
+output "route53_name_servers" {
+  description = "Route 53 name servers"
+  value       = module.dns.name_servers
+}
+
+output "acm_certificate_arn" {
+  description = "ACM certificate ARN"
+  value       = module.dns.certificate_arn
+}
 
 # Secrets Outputs (uncomment when Secrets module is enabled)
 # output "rds_secret_arn" {

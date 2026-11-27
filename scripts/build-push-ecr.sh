@@ -12,11 +12,6 @@
 #   --env       ENV     Target environment: dev or prod (default: dev)
 #   --tag       TAG     Image tag to push (default: v1.0.0)
 #   --help              Show this help message and exit
-#
-# Examples:
-#   ./scripts/build-push-ecr.sh
-#   ./scripts/build-push-ecr.sh --app-repo ../spring-petclinic-microservices --env dev --tag v1.0.0
-#   ./scripts/build-push-ecr.sh --env prod --tag a1b2c3d --region eu-central-1
 
 set -euo pipefail
 
@@ -31,10 +26,6 @@ usage() {
   echo "  --env       ENV     Target environment: dev or prod (default: dev)"
   echo "  --tag       TAG     Image tag to push (default: v1.0.0)"
   echo "  --help              Show this help message and exit"
-  echo ""
-  echo "Examples:"
-  echo "  $0 --app-repo ../spring-petclinic-microservices --env dev --tag v1.0.0"
-  echo "  $0 --env prod --tag a1b2c3d"
   echo ""
 }
 
@@ -79,8 +70,10 @@ if [ ! -d "$APP_REPO_DIR" ]; then
   exit 1
 fi
 
-echo "=== Step 1: Building JARs with Maven in $APP_REPO_DIR ==="
+echo "=== Step 1: Building JARs with Maven in $APP_REPO_DIR (Enforcer enabled) ==="
 cd "$APP_REPO_DIR"
+# Maven selects its runtime using JAVA_HOME, which may differ from java on PATH.
+./mvnw -version
 ./mvnw clean package -DskipTests
 
 AWS_ACCOUNT_ID=$(aws sts get-caller-identity --region "$REGION" --query Account --output text)
