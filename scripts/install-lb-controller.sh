@@ -2,13 +2,34 @@
 #
 # Install AWS Load Balancer Controller on EKS via Helm
 #
-# Usage: ./scripts/install-lb-controller.sh [--cluster-name petclinic-dev] [--region eu-central-1] [--role-arn arn:aws:iam::...]
+# Usage:
+#   ./scripts/install-lb-controller.sh [env] [--cluster-name <name>] [--region <region>] [--role-arn <arn>]
+#
+# Examples:
+#   ./scripts/install-lb-controller.sh dev
+#   ./scripts/install-lb-controller.sh prod --role-arn arn:aws:iam::...
 
 set -euo pipefail
 
-CLUSTER_NAME="petclinic-dev"
-REGION="eu-central-1"
+ENVIRONMENT="dev"
+CLUSTER_NAME=""
+REGION=""
 ROLE_ARN=""
+
+# Check if first argument is a positional environment name (dev or prod)
+if [[ $# -gt 0 && "$1" != --* ]]; then
+  ENVIRONMENT="$1"
+  shift
+fi
+
+# Set defaults based on environment
+if [ "$ENVIRONMENT" = "prod" ]; then
+  CLUSTER_NAME="${CLUSTER_NAME:-petclinic-prod}"
+  REGION="${REGION:-us-east-1}"
+else
+  CLUSTER_NAME="${CLUSTER_NAME:-petclinic-dev}"
+  REGION="${REGION:-eu-central-1}"
+fi
 
 while [[ $# -gt 0 ]]; do
   case $1 in
@@ -25,20 +46,38 @@ while [[ $# -gt 0 ]]; do
       shift 2
       ;;
     --help|-h)
-      echo "Usage: $0 [--cluster-name <name>] [--region <region>] [--role-arn <arn>]"
+      echo "Usage: $0 [env] [--cluster-name <name>] [--region <region>] [--role-arn <arn>]"
+      echo "Example: $0 dev"
       exit 0
       ;;
     *)
-      echo "Unknown option: $1"
+      echo "Error: Unknown option: $1"
       exit 1
       ;;
   esac
 done
 
+# If ROLE_ARN is not provided, try to fetch it from Terraform output
 if [ -z "$ROLE_ARN" ]; then
-  echo "Error: --role-arn is required."
+  TF_DIR="terraform/environments/${ENVIRONMENT}"
+  if [ -d "$TF_DIR" ]; then
+    echo "Fetching lb_controller_role_arn from Terraform output in $TF_DIR..."
+    ROLE_ARN=$(cd "$TF_DIR" && terraform output -raw lb_controller_role_arn 2>/dev/null || echo "")
+  fi
+fi
+
+if [ -z "$ROLE_ARN" ]; then
+  echo "Error: --role-arn could not be found automatically or via Terraform output."
+  echo "Please provide it explicitly: $0 --role-arn arn:aws:iam::<account>:role/petclinic-${ENVIRONMENT}-lb-controller-role"
   exit 1
 fi
+
+echo "=== Installing AWS Load Balancer Controller ==="
+echo "Environment:   $ENVIRONMENT"
+echo "Cluster Name:  $CLUSTER_NAME"
+echo "Region:        $REGION"
+echo "Role ARN:      $ROLE_ARN"
+echo ""
 
 echo "Updating kubeconfig for cluster $CLUSTER_NAME in $REGION..."
 aws eks update-kubeconfig --name "$CLUSTER_NAME" --region "$REGION"
@@ -47,7 +86,7 @@ echo "Adding EKS chart repository to Helm..."
 helm repo add eks https://aws.github.io/eks-charts
 helm repo update
 
-echo "Installing AWS Load Balancer Controller via Helm..."
+echo "Installing/Upgrading AWS Load Balancer Controller via Helm..."
 helm upgrade --install aws-load-balancer-controller eks/aws-load-balancer-controller \
   --namespace kube-system \
   --set clusterName="$CLUSTER_NAME" \
