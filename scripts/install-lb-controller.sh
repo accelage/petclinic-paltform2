@@ -3,11 +3,7 @@
 # Install AWS Load Balancer Controller on EKS via Helm
 #
 # Usage:
-#   ./scripts/install-lb-controller.sh [env] [--cluster-name <name>] [--region <region>] [--role-arn <arn>]
-#
-# Examples:
-#   ./scripts/install-lb-controller.sh dev
-#   ./scripts/install-lb-controller.sh prod --role-arn arn:aws:iam::...
+#   ./scripts/install-lb-controller.sh [env] [--cluster-name <name>] [--region <region>] [--role-arn <arn>] [--vpc-id <vpc-id>]
 
 set -euo pipefail
 
@@ -15,6 +11,7 @@ ENVIRONMENT="dev"
 CLUSTER_NAME=""
 REGION=""
 ROLE_ARN=""
+VPC_ID=""
 
 # Check if first argument is a positional environment name (dev or prod)
 if [[ $# -gt 0 && "$1" != --* ]]; then
@@ -45,8 +42,12 @@ while [[ $# -gt 0 ]]; do
       ROLE_ARN="$2"
       shift 2
       ;;
+    --vpc-id)
+      VPC_ID="$2"
+      shift 2
+      ;;
     --help|-h)
-      echo "Usage: $0 [env] [--cluster-name <name>] [--region <region>] [--role-arn <arn>]"
+      echo "Usage: $0 [env] [--cluster-name <name>] [--region <region>] [--role-arn <arn>] [--vpc-id <vpc-id>]"
       echo "Example: $0 dev"
       exit 0
       ;;
@@ -57,9 +58,10 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-# If ROLE_ARN is not provided, try to fetch it from Terraform output
+TF_DIR="terraform/environments/${ENVIRONMENT}"
+
+# If ROLE_ARN is not provided, fetch it from Terraform output
 if [ -z "$ROLE_ARN" ]; then
-  TF_DIR="terraform/environments/${ENVIRONMENT}"
   if [ -d "$TF_DIR" ]; then
     echo "Fetching lb_controller_role_arn from Terraform output in $TF_DIR..."
     ROLE_ARN=$(cd "$TF_DIR" && terraform output -raw lb_controller_role_arn 2>/dev/null || echo "")
@@ -68,7 +70,19 @@ fi
 
 if [ -z "$ROLE_ARN" ]; then
   echo "Error: --role-arn could not be found automatically or via Terraform output."
-  echo "Please provide it explicitly: $0 --role-arn arn:aws:iam::<account>:role/petclinic-${ENVIRONMENT}-lb-controller-role"
+  exit 1
+fi
+
+# If VPC_ID is not provided, fetch it from Terraform output
+if [ -z "$VPC_ID" ]; then
+  if [ -d "$TF_DIR" ]; then
+    echo "Fetching vpc_id from Terraform output in $TF_DIR..."
+    VPC_ID=$(cd "$TF_DIR" && terraform output -raw vpc_id 2>/dev/null || echo "")
+  fi
+fi
+
+if [ -z "$VPC_ID" ]; then
+  echo "Error: --vpc_id could not be found automatically or via Terraform output."
   exit 1
 fi
 
@@ -76,6 +90,7 @@ echo "=== Installing AWS Load Balancer Controller ==="
 echo "Environment:   $ENVIRONMENT"
 echo "Cluster Name:  $CLUSTER_NAME"
 echo "Region:        $REGION"
+echo "VPC ID:        $VPC_ID"
 echo "Role ARN:      $ROLE_ARN"
 echo ""
 
@@ -90,8 +105,10 @@ echo "Installing/Upgrading AWS Load Balancer Controller via Helm..."
 helm upgrade --install aws-load-balancer-controller eks/aws-load-balancer-controller \
   --namespace kube-system \
   --set clusterName="$CLUSTER_NAME" \
+  --set region="$REGION" \
+  --set vpcId="$VPC_ID" \
   --set serviceAccount.create=true \
   --set serviceAccount.name="aws-load-balancer-controller" \
   --set serviceAccount.annotations."eks\.amazonaws\.com/role-arn"="$ROLE_ARN"
 
-echo "✓ AWS Load Balancer Controller installed successfully!"
+echo "✓ AWS Load Balancer Controller installed successfully with explicit VPC ID!"
