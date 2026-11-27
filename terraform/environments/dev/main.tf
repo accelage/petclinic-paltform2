@@ -85,10 +85,12 @@ resource "aws_security_group_rule" "rds_ingress_eks_generated" {
 module "dns" {
   source = "../../modules/dns"
 
-  project           = var.project
-  environment       = var.environment
-  domain_name       = var.domain_name
-  create_dns_record = false
+  project            = var.project
+  environment        = var.environment
+  domain_name        = var.domain_name
+  create_dns_record  = true
+  alb_dns_name       = var.alb_dns_name
+  alb_hosted_zone_id = var.alb_hosted_zone_id
 
   tags = {}
 }

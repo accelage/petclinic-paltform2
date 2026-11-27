@@ -20,9 +20,21 @@ variable "domain_name" {
 }
 
 variable "create_dns_record" {
-  description = "Whether to create Route 53 alias record pointing to ALB (requires ALB to exist)"
+  description = "Whether to create Route 53 alias record pointing to ALB"
   type        = bool
-  default     = false
+  default     = true
+}
+
+variable "alb_dns_name" {
+  description = "ALB DNS name for Route 53 alias record (optional override)"
+  type        = string
+  default     = ""
+}
+
+variable "alb_hosted_zone_id" {
+  description = "ALB hosted zone ID for Route 53 alias record (optional override)"
+  type        = string
+  default     = ""
 }
 
 variable "tags" {

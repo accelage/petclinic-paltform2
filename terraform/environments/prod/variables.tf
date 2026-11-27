@@ -122,6 +122,18 @@ variable "zone_id" {
   default     = ""
 }
 
+variable "alb_dns_name" {
+  description = "ALB DNS name for Route 53 alias record"
+  type        = string
+  default     = ""
+}
+
+variable "alb_hosted_zone_id" {
+  description = "ALB hosted zone ID for Route 53 alias record"
+  type        = string
+  default     = ""
+}
+
 # Secrets (sensitive)
 variable "openai_api_key" {
   description = "OpenAI API key for genai-service"

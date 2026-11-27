@@ -51,7 +51,7 @@ resource "aws_acm_certificate_validation" "cert" {
 
 # Optional Lookup for Kubernetes-managed ALB (PETPLAT-31)
 data "aws_lb" "ingress" {
-  count = var.create_dns_record ? 1 : 0
+  count = var.alb_dns_name == "" && var.create_dns_record ? 1 : 0
 
   tags = {
     "elbv2.k8s.aws/cluster" = "petclinic-${var.environment}"
@@ -68,8 +68,8 @@ resource "aws_route53_record" "alb_alias" {
   type    = "A"
 
   alias {
-    name                   = data.aws_lb.ingress[0].dns_name
-    zone_id                = data.aws_lb.ingress[0].zone_id
+    name                   = var.alb_dns_name != "" ? var.alb_dns_name : data.aws_lb.ingress[0].dns_name
+    zone_id                = var.alb_hosted_zone_id != "" ? var.alb_hosted_zone_id : data.aws_lb.ingress[0].zone_id
     evaluate_target_health = true
   }
 }
