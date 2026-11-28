@@ -3,6 +3,7 @@ resource "aws_ecr_repository" "repos" {
   for_each             = toset(var.service_names)
   name                 = "petclinic-${var.environment}/${each.value}"
   image_tag_mutability = var.tag_mutability
+  force_delete         = true
 
   image_scanning_configuration {
     scan_on_push = true
