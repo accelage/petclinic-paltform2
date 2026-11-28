@@ -94,15 +94,14 @@ output "lb_controller_role_arn" {
   value       = module.eks.lb_controller_role_arn
 }
 
-# Secrets Outputs (uncomment when Secrets module is enabled)
-# output "rds_secret_arn" {
-#   description = "RDS credentials secret ARN"
-#   value       = module.secrets.rds_secret_arn
-#   sensitive   = true
-# }
-#
-# output "openai_secret_arn" {
-#   description = "OpenAI API key secret ARN"
-#   value       = module.secrets.openai_secret_arn
-#   sensitive   = true
-# }
+# Secrets Outputs
+output "openai_secret_arn" {
+  description = "OpenAI API key secret ARN"
+  value       = module.secrets.openai_secret_arn
+  sensitive   = true
+}
+
+output "eso_role_arn" {
+  description = "IAM role ARN for External Secrets Operator IRSA"
+  value       = module.secrets.eso_role_arn
+}
