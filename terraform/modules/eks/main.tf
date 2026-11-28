@@ -293,6 +293,10 @@ resource "aws_eks_access_entry" "cluster_admin" {
   cluster_name  = aws_eks_cluster.main.name
   principal_arn = data.aws_caller_identity.current.arn
   type          = "STANDARD"
+
+  lifecycle {
+    create_before_destroy = true
+  }
 }
 
 resource "aws_eks_access_policy_association" "cluster_admin" {
@@ -302,6 +306,10 @@ resource "aws_eks_access_policy_association" "cluster_admin" {
 
   access_scope {
     type = "cluster"
+  }
+
+  lifecycle {
+    create_before_destroy = true
   }
 }
 
