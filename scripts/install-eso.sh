@@ -82,6 +82,7 @@ echo "Installing External Secrets Operator via Helm..."
 helm upgrade --install external-secrets external-secrets/external-secrets \
   --namespace external-secrets \
   --create-namespace \
+  --set installCRDs=true \
   --set serviceAccount.create=true \
   --set serviceAccount.name="external-secrets-sa" \
   --set serviceAccount.annotations."eks\.amazonaws\.com/role-arn"="$ROLE_ARN"
@@ -92,6 +93,9 @@ kubectl rollout status deployment/external-secrets-webhook -n external-secrets -
 kubectl rollout status deployment/external-secrets-cert-controller -n external-secrets --timeout=120s
 
 echo "Applying External Secrets custom resources (ClusterSecretStore and ExternalSecrets)..."
-kubectl apply -f k8s/base/external-secrets/
+until kubectl apply -f k8s/base/external-secrets/; do
+  echo "Waiting for External Secrets CRDs to be registered..."
+  sleep 3
+done
 
 echo "✓ External Secrets Operator installed and configured successfully!"
