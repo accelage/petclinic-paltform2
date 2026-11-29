@@ -44,9 +44,15 @@ spec:
               name: http
           env:
             - name: SPRING_PROFILES_ACTIVE
-              value: "docker,production"
+              valueFrom:
+                configMapKeyRef:
+                  name: genai-service-config
+                  key: SPRING_PROFILES_ACTIVE
             - name: CONFIG_SERVER_URL
-              value: "http://config-server:8888"
+              valueFrom:
+                configMapKeyRef:
+                  name: genai-service-config
+                  key: CONFIG_SERVER_URL
             - name: OPENAI_API_KEY
               valueFrom:
                 secretKeyRef:

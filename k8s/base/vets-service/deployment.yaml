@@ -44,11 +44,20 @@ spec:
               name: http
           env:
             - name: SPRING_PROFILES_ACTIVE
-              value: "docker,mysql,production"
+              valueFrom:
+                configMapKeyRef:
+                  name: vets-service-config
+                  key: SPRING_PROFILES_ACTIVE
             - name: CONFIG_SERVER_URL
-              value: "http://config-server:8888"
+              valueFrom:
+                configMapKeyRef:
+                  name: vets-service-config
+                  key: CONFIG_SERVER_URL
             - name: SPRING_DATASOURCE_URL
-              value: "jdbc:mysql://petclinic-dev-mysql.cpgaay660rco.eu-central-1.rds.amazonaws.com:3306/petclinic?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC"
+              valueFrom:
+                configMapKeyRef:
+                  name: vets-service-config
+                  key: SPRING_DATASOURCE_URL
             - name: SPRING_DATASOURCE_USERNAME
               valueFrom:
                 secretKeyRef:

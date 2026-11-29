@@ -44,9 +44,15 @@ spec:
               name: http
           env:
             - name: SPRING_PROFILES_ACTIVE
-              value: "docker"
+              valueFrom:
+                configMapKeyRef:
+                  name: admin-server-config
+                  key: SPRING_PROFILES_ACTIVE
             - name: CONFIG_SERVER_URL
-              value: "http://config-server:8888"
+              valueFrom:
+                configMapKeyRef:
+                  name: admin-server-config
+                  key: CONFIG_SERVER_URL
           resources:
             requests:
               cpu: "100m"
