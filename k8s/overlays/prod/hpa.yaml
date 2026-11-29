@@ -1,0 +1,94 @@
+apiVersion: autoscaling/v1
+kind: HorizontalPodAutoscaler
+metadata:
+  name: api-gateway-hpa
+  namespace: petclinic-prod
+  labels:
+    app.kubernetes.io/name: "api-gateway-hpa"
+    app.kubernetes.io/part-of: "petclinic"
+    app.kubernetes.io/managed-by: "kubectl"
+    app.kubernetes.io/component: "scaling"
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: api-gateway
+  minReplicas: 2
+  maxReplicas: 6
+  targetCPUUtilizationPercentage: 70
+---
+apiVersion: autoscaling/v1
+kind: HorizontalPodAutoscaler
+metadata:
+  name: customers-service-hpa
+  namespace: petclinic-prod
+  labels:
+    app.kubernetes.io/name: "customers-service-hpa"
+    app.kubernetes.io/part-of: "petclinic"
+    app.kubernetes.io/managed-by: "kubectl"
+    app.kubernetes.io/component: "scaling"
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: customers-service
+  minReplicas: 2
+  maxReplicas: 4
+  targetCPUUtilizationPercentage: 70
+---
+apiVersion: autoscaling/v1
+kind: HorizontalPodAutoscaler
+metadata:
+  name: visits-service-hpa
+  namespace: petclinic-prod
+  labels:
+    app.kubernetes.io/name: "visits-service-hpa"
+    app.kubernetes.io/part-of: "petclinic"
+    app.kubernetes.io/managed-by: "kubectl"
+    app.kubernetes.io/component: "scaling"
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: visits-service
+  minReplicas: 2
+  maxReplicas: 4
+  targetCPUUtilizationPercentage: 70
+---
+apiVersion: autoscaling/v1
+kind: HorizontalPodAutoscaler
+metadata:
+  name: vets-service-hpa
+  namespace: petclinic-prod
+  labels:
+    app.kubernetes.io/name: "vets-service-hpa"
+    app.kubernetes.io/part-of: "petclinic"
+    app.kubernetes.io/managed-by: "kubectl"
+    app.kubernetes.io/component: "scaling"
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: vets-service
+  minReplicas: 2
+  maxReplicas: 4
+  targetCPUUtilizationPercentage: 70
+---
+apiVersion: autoscaling/v1
+kind: HorizontalPodAutoscaler
+metadata:
+  name: genai-service-hpa
+  namespace: petclinic-prod
+  labels:
+    app.kubernetes.io/name: "genai-service-hpa"
+    app.kubernetes.io/part-of: "petclinic"
+    app.kubernetes.io/managed-by: "kubectl"
+    app.kubernetes.io/component: "scaling"
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: genai-service
+  minReplicas: 1
+  maxReplicas: 3
+  targetCPUUtilizationPercentage: 70
