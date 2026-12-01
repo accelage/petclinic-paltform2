@@ -1,0 +1,24 @@
+image:
+  registry: 539792720694.dkr.ecr.eu-central-1.amazonaws.com/petclinic-prod
+  name: admin-server
+  tag: latest # Overwritten by CI
+
+replicas: 2
+
+resources:
+  requests:
+    cpu: "100m"
+    memory: "128Mi"
+  limits:
+    cpu: "500m"
+    memory: "512Mi"
+
+hpa:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 4
+  targetCPUUtilizationPercentage: 70
+
+pdb:
+  enabled: true
+  minAvailable: 1

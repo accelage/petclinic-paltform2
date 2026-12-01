@@ -1,0 +1,7 @@
+# Generic Helm chart for Petclinic services
+apiVersion: v2
+name: petclinic-service
+description: A generic Helm chart for all 8 Spring Petclinic microservices
+type: application
+version: 1.0.0
+appVersion: 4.0.1

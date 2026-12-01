@@ -15,6 +15,10 @@
 
 set -euo pipefail
 
+# Force Java 21 for Maven build
+export JAVA_HOME="/c/Program Files/Eclipse Adoptium/jdk-21.0.13.10002-hotspot"
+export PATH="$JAVA_HOME/bin:$PATH"
+
 usage() {
   echo ""
   echo "Usage: $0 [OPTIONS]"
@@ -70,9 +74,8 @@ if [ ! -d "$APP_REPO_DIR" ]; then
   exit 1
 fi
 
-echo "=== Step 1: Building JARs with Maven in $APP_REPO_DIR (Enforcer enabled) ==="
+echo "=== Step 1: Building JARs with Maven in $APP_REPO_DIR (using Java 21) ==="
 cd "$APP_REPO_DIR"
-# Maven selects its runtime using JAVA_HOME, which may differ from java on PATH.
 ./mvnw -version
 ./mvnw clean package -DskipTests
 

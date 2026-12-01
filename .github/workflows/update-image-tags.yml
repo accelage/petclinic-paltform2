@@ -1,0 +1,51 @@
+name: Update Image Tags
+
+on:
+  repository_dispatch:
+    types: [app-image-built]
+
+permissions:
+  contents: write
+
+jobs:
+  update-tags:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout platform repository
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up yq
+        uses: mikefarah/yq@v4
+
+      - name: Update image tags in helm-values
+        run: |
+          SERVICES="${{ github.event.client_payload.services }}"
+          SHA="${{ github.event.client_payload.sha }}"
+
+          echo "Updating image tags to SHA: ${SHA} for services: ${SERVICES}"
+
+          for service in ${SERVICES}; do
+            VALUES_FILE="helm-values/${service}.yaml"
+            if [ -f "$VALUES_FILE" ]; then
+              yq -i ".image.tag = \"${SHA}\"" "$VALUES_FILE"
+              echo "Updated $VALUES_FILE tag to ${SHA}"
+            else
+              echo "Warning: $VALUES_FILE not found!"
+            fi
+          done
+
+      - name: Commit and push changes
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+
+          git add helm-values/
+
+          if git diff --staged --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "ci: update image tags to ${{ github.event.client_payload.sha }} (${{ github.event.client_payload.services }})"
+            git push
+          fi

@@ -1,0 +1,10 @@
+image:
+  registry: "539792720694.dkr.ecr.eu-central-1.amazonaws.com/petclinic-dev"
+
+replicaCount: 1
+
+hpa:
+  enabled: false
+
+pdb:
+  enabled: false

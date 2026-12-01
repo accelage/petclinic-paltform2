@@ -246,6 +246,14 @@ resource "aws_security_group" "alb" {
     security_groups = [aws_security_group.eks_node.id]
   }
 
+  egress {
+    description     = "Allow ALB health checks directly to cluster security group (target-type: ip)"
+    from_port       = 8080
+    to_port         = 8080
+    protocol        = "tcp"
+    security_groups = [aws_security_group.eks_cluster.id]
+  }
+
   tags = merge(
     var.tags,
     {

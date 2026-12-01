@@ -1,0 +1,4 @@
+The Petclinic Service chart has been successfully deployed.
+Service: {{ .Release.Name }}
+Port: {{ .Values.service.port }}
+Image: {{ .Values.image.registry }}/{{ .Values.image.name }}:{{ .Values.image.tag }}
