@@ -2,11 +2,11 @@
 #
 # Authenticate Docker to AWS ECR Private Registry
 #
-# Usage: ./scripts/ecr-login.sh [--region eu-central-1]
+# Usage: ./scripts/ecr-login.sh [--region eu-north-1]
 
 set -euo pipefail
 
-REGION="eu-central-1"
+REGION="eu-north-1"
 
 # Parse arguments
 while [[ $# -gt 0 ]]; do

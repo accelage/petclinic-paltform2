@@ -11,7 +11,7 @@ env:
   SPRING_PROFILES_ACTIVE: docker,mysql
   CONFIG_SERVER_URL: http://config-server:8888
   DISCOVERY_SERVER_URL: http://discovery-server:8761/eureka/
-  SPRING_DATASOURCE_URL: jdbc:mysql://petclinic-dev-mysql.cpgaay660rco.eu-central-1.rds.amazonaws.com:3306/petclinic?useSSL=false&serverTimezone=UTC
+  SPRING_DATASOURCE_URL: jdbc:mysql://petclinic-dev-mysql.c1icqg6qmvwi.eu-north-1.rds.amazonaws.com:3306/petclinic?useSSL=false&serverTimezone=UTC
 
 secrets:
   - name: SPRING_DATASOURCE_USERNAME

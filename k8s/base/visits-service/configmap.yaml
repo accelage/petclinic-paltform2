@@ -11,4 +11,4 @@ metadata:
 data:
   SPRING_PROFILES_ACTIVE: "docker,mysql"
   CONFIG_SERVER_URL: "http://config-server:8888"
-  SPRING_DATASOURCE_URL: "jdbc:mysql://petclinic-dev-mysql.cpgaay660rco.eu-central-1.rds.amazonaws.com:3306/petclinic?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC"
+  SPRING_DATASOURCE_URL: "jdbc:mysql://petclinic-dev-mysql.cpgaay660rco.eu-north-1.rds.amazonaws.com:3306/petclinic?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC"

@@ -73,7 +73,7 @@ output "ecr_repository_urls" {
 #   value       = module.rds.db_name
 # }
 
-# DNS Outputs
+/* # DNS Outputs
 output "route53_zone_id" {
   description = "Route 53 hosted zone ID"
   value       = module.dns.zone_id
@@ -87,7 +87,7 @@ output "route53_name_servers" {
 output "acm_certificate_arn" {
   description = "ACM certificate ARN"
   value       = module.dns.certificate_arn
-}
+} */
 
 output "lb_controller_role_arn" {
   description = "IAM role ARN for AWS Load Balancer Controller IRSA"

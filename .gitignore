@@ -116,3 +116,14 @@ yarn-error.log*
 tmp/
 temp/
 *.tmp
+
+
+# ==========================================
+# Miscellaneous
+# ==========================================
+migrate-region-to-eu-north-1.ps1
+migrate-region.sh
+migrate-to-new-account.ps1
+MIGRATION_CHECKLIST.md
+QUICK_START_MIGRATION.md
+REGION_MIGRATION_STEPS.md

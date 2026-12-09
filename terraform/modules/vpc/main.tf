@@ -103,6 +103,16 @@ resource "aws_security_group_rule" "cluster_ingress_node" {
   source_security_group_id = aws_security_group.eks_node.id
 }
 
+resource "aws_security_group_rule" "cluster_ingress_alb_ip_target" {
+  description              = "Allow ALB to access Pod IPs directly on port 8080 for target-type ip"
+  type                     = "ingress"
+  from_port                = 8080
+  to_port                  = 8080
+  protocol                 = "tcp"
+  security_group_id        = aws_security_group.eks_cluster.id
+  source_security_group_id = aws_security_group.alb.id
+}
+
 # 2. EKS Node Security Group
 resource "aws_security_group" "eks_node" {
   name        = "petclinic-${var.environment}-node-sg"
@@ -161,6 +171,16 @@ resource "aws_security_group_rule" "node_ingress_alb" {
   type                     = "ingress"
   from_port                = 30000
   to_port                  = 32767
+  protocol                 = "tcp"
+  security_group_id        = aws_security_group.eks_node.id
+  source_security_group_id = aws_security_group.alb.id
+}
+
+resource "aws_security_group_rule" "node_ingress_alb_ip_target" {
+  description              = "Allow ALB to access Pod IPs directly on port 8080 for target-type ip"
+  type                     = "ingress"
+  from_port                = 8080
+  to_port                  = 8080
   protocol                 = "tcp"
   security_group_id        = aws_security_group.eks_node.id
   source_security_group_id = aws_security_group.alb.id
@@ -231,27 +251,11 @@ resource "aws_security_group" "alb" {
   }
 
   egress {
-    description     = "Allow traffic to worker nodes on NodePort range"
-    from_port       = 30000
-    to_port         = 32767
-    protocol        = "tcp"
-    security_groups = [aws_security_group.eks_node.id]
-  }
-
-  egress {
-    description     = "Allow health checks to worker nodes on application port"
-    from_port       = 8080
-    to_port         = 8080
-    protocol        = "tcp"
-    security_groups = [aws_security_group.eks_node.id]
-  }
-
-  egress {
-    description     = "Allow ALB health checks directly to cluster security group (target-type: ip)"
-    from_port       = 8080
-    to_port         = 8080
-    protocol        = "tcp"
-    security_groups = [aws_security_group.eks_cluster.id]
+    description = "Allow all outbound traffic from ALB"
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
   }
 
   tags = merge(
@@ -260,4 +264,14 @@ resource "aws_security_group" "alb" {
       Name = "petclinic-${var.environment}-alb-sg"
     }
   )
+}
+
+resource "aws_security_group_rule" "node_ingress_alb_pod_8080" {
+  description              = "Allow ALB to access pods on node/pod ENIs on port 8080"
+  type                     = "ingress"
+  from_port                = 8080
+  to_port                  = 8080
+  protocol                 = "tcp"
+  security_group_id        = "sg-01c517a8a75083753"
+  source_security_group_id = "sg-0ad284ac504f11889"
 }

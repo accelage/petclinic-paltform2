@@ -8,7 +8,7 @@ variable "aws_account_id" {
 variable "aws_region" {
   description = "AWS region for all resources"
   type        = string
-  default     = "eu-central-1"
+  default     = "eu-north-1"
 }
 
 # Project name
@@ -40,7 +40,7 @@ variable "vpc_cidr" {
 variable "availability_zones" {
   description = "Availability zones for subnets"
   type        = list(string)
-  default     = ["eu-central-1a", "eu-central-1b"]
+  default     = ["eu-north-1a", "eu-north-1b"]
 }
 
 # EKS Configuration
@@ -147,4 +147,9 @@ variable "db_master_password" {
   type        = string
   sensitive   = true
   default     = ""
+}
+
+variable "create_dns_record" {
+  type    = bool
+  default = false
 }

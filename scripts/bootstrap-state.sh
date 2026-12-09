@@ -2,7 +2,7 @@
 #
 # Bootstrap Terraform state backend (S3 + DynamoDB)
 #
-# Usage: ./bootstrap-state.sh [--region eu-central-1] [--account-id 123456789012]
+# Usage: ./bootstrap-state.sh [--region eu-north-1] [--account-id 123456789012]
 #
 # This script:
 # - Creates an S3 bucket for Terraform state with versioning and encryption
@@ -14,7 +14,7 @@
 set -euo pipefail
 
 # Defaults
-REGION="${1:-eu-central-1}"
+REGION="${1:-eu-north-1}"
 AWS_ACCOUNT_ID=$(aws sts get-caller-identity --region "$REGION" --query Account --output text)
 
 S3_BUCKET="petclinic-terraform-state-${AWS_ACCOUNT_ID}"

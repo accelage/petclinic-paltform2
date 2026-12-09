@@ -31,7 +31,7 @@ resource "aws_iam_role" "github_actions" {
             "token.actions.githubusercontent.com:aud" = "sts.amazonaws.com"
           }
           StringLike = {
-            "token.actions.githubusercontent.com:sub" = "repo:${var.github_org}/*:ref:refs/heads/main"
+            "token.actions.githubusercontent.com:sub" = "repo:accelage@*:spring-petclinic-microservices@*:ref:refs/heads/main"
           }
         }
       }
@@ -67,7 +67,7 @@ resource "aws_iam_role_policy" "ecr_push" {
           "ecr:InitiateLayerUpload",
           "ecr:PutImage"
         ]
-        Resource = "arn:aws:ecr:eu-central-1:*:repository/petclinic-${var.environment}/*"
+        Resource = "arn:aws:ecr:eu-north-1:*:repository/petclinic-${var.environment}/*"
       }
     ]
   })

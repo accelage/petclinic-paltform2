@@ -37,7 +37,7 @@ spec:
           command: ['sh', '-c', 'until wget -qO- http://discovery-server:8761/actuator/health; do sleep 5; done']
       containers:
         - name: api-gateway
-          image: 539792720694.dkr.ecr.eu-central-1.amazonaws.com/petclinic-dev/api-gateway:v1.0.0
+          image: 789071561206.dkr.ecr.eu-north-1.amazonaws.com/petclinic-dev/api-gateway:v1.0.0
           imagePullPolicy: Always
           ports:
             - containerPort: 8080

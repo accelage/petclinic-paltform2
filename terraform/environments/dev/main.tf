@@ -63,7 +63,7 @@ module "rds" {
   security_group_id       = module.vpc.rds_sg_id
   instance_class          = var.db_instance_class
   allocated_storage       = var.db_allocated_storage
-  backup_retention_period = 7
+  backup_retention_period = 0
   skip_final_snapshot     = true
   deletion_protection     = false
 

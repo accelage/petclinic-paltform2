@@ -4,7 +4,7 @@
 replicaCount: 1
 
 image:
-  registry: "539792720694.dkr.ecr.eu-central-1.amazonaws.com/petclinic-dev"
+  registry: "789071561206.dkr.ecr.eu-north-1.amazonaws.com/petclinic-dev"
   name: ""
   tag: "v1.0.0"
   pullPolicy: Always

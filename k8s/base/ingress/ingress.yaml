@@ -11,8 +11,10 @@ metadata:
   annotations:
     alb.ingress.kubernetes.io/scheme: internet-facing
     alb.ingress.kubernetes.io/target-type: ip
-    alb.ingress.kubernetes.io/certificate-arn: "arn:aws:acm:eu-central-1:539792720694:certificate/ac2a62fb-dcad-4463-95e0-6f0d7560ef92"
-    alb.ingress.kubernetes.io/security-groups: "sg-00f017ba9e372d39d"
+    # ACM certificate ARN will be provided by DNS module output
+    alb.ingress.kubernetes.io/certificate-arn: "arn:aws:acm:eu-north-1:789071561206:certificate/d792bdbc-2b8b-4a58-925f-b97fc33b0a39"
+    # Security group will be provided by VPC module output
+    alb.ingress.kubernetes.io/security-groups: "sg-0ad284ac504f11889"
     alb.ingress.kubernetes.io/listen-ports: '[{"HTTP": 80}, {"HTTPS": 443}]'
     alb.ingress.kubernetes.io/ssl-redirect: "443"
     alb.ingress.kubernetes.io/healthcheck-path: /actuator/health

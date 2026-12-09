@@ -25,7 +25,7 @@ if [ "$ENVIRONMENT" = "prod" ]; then
   REGION="${REGION:-us-east-1}"
 else
   CLUSTER_NAME="${CLUSTER_NAME:-petclinic-dev}"
-  REGION="${REGION:-eu-central-1}"
+  REGION="${REGION:-eu-north-1}"
 fi
 
 while [[ $# -gt 0 ]]; do

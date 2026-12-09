@@ -30,7 +30,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: config-server
-          image: 539792720694.dkr.ecr.eu-central-1.amazonaws.com/petclinic-dev/config-server:v1.0.0
+          image: 789071561206.dkr.ecr.eu-north-1.amazonaws.com/petclinic-dev/config-server:v1.0.0
           imagePullPolicy: Always
           ports:
             - containerPort: 8888

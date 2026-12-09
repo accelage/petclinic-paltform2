@@ -49,27 +49,18 @@ resource "aws_acm_certificate_validation" "cert" {
   validation_record_fqdns = [for record in aws_route53_record.cert_validation : record.fqdn]
 }
 
-# Optional Lookup for Kubernetes-managed ALB (PETPLAT-31)
-data "aws_lb" "ingress" {
-  count = var.alb_dns_name == "" && var.create_dns_record ? 1 : 0
-
-  tags = {
-    "elbv2.k8s.aws/cluster" = "petclinic-${var.environment}"
-  }
-
-  depends_on = [data.aws_route53_zone.main]
-}
-
 # Route 53 Alias Record pointing to Kubernetes ALB
+# Note: Requires manual input of alb_dns_name and alb_hosted_zone_id once ALB is created
+# When create_dns_record = false, this resource is not created (count = 0)
 resource "aws_route53_record" "alb_alias" {
-  count   = var.create_dns_record ? 1 : 0
+  count   = var.create_dns_record && var.alb_dns_name != "" && var.alb_hosted_zone_id != "" ? 1 : 0
   zone_id = data.aws_route53_zone.main.zone_id
   name    = var.environment == "prod" ? var.domain_name : "petclinic-${var.environment}.${var.domain_name}"
   type    = "A"
 
   alias {
-    name                   = var.alb_dns_name != "" ? var.alb_dns_name : data.aws_lb.ingress[0].dns_name
-    zone_id                = var.alb_hosted_zone_id != "" ? var.alb_hosted_zone_id : data.aws_lb.ingress[0].zone_id
+    name                   = var.alb_dns_name
+    zone_id                = var.alb_hosted_zone_id
     evaluate_target_health = true
   }
 }

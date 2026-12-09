@@ -1,0 +1,28 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Principal": {
+        "Service": "pods.eks.amazonaws.com"
+      },
+      "Action": [
+        "sts:AssumeRole",
+        "sts:TagSession"
+      ]
+    },
+    {
+      "Effect": "Allow",
+      "Principal": {
+        "Federated": "arn:aws:iam::789071561206:oidc-provider/oidc.eks.eu-north-1.amazonaws.com/id/8B0A9E147348086BD75D8EBA0D6DF97C"
+      },
+      "Action": "sts:AssumeRoleWithWebIdentity",
+      "Condition": {
+        "StringEquals": {
+          "oidc.eks.eu-north-1.amazonaws.com/id/8B0A9E147348086BD75D8EBA0D6DF97C:sub": "system:serviceaccount:kube-system:aws-load-balancer-controller",
+          "oidc.eks.eu-north-1.amazonaws.com/id/8B0A9E147348086BD75D8EBA0D6DF97C:aud": "sts.amazonaws.com"
+        }
+      }
+    }
+  ]
+}

@@ -8,7 +8,7 @@
 #
 # Options:
 #   --app-repo  PATH    Path to spring-petclinic-microservices repo (default: ../spring-petclinic-microservices)
-#   --region    REGION  AWS region (default: eu-central-1)
+#   --region    REGION  AWS region (default: eu-north-1)
 #   --env       ENV     Target environment: dev or prod (default: dev)
 #   --tag       TAG     Image tag to push (default: v1.0.0)
 #   --help              Show this help message and exit
@@ -26,7 +26,7 @@ usage() {
   echo "Options:"
   echo "  --app-repo  PATH    Path to spring-petclinic-microservices repo"
   echo "                      (default: ../spring-petclinic-microservices)"
-  echo "  --region    REGION  AWS region (default: eu-central-1)"
+  echo "  --region    REGION  AWS region (default: eu-north-1)"
   echo "  --env       ENV     Target environment: dev or prod (default: dev)"
   echo "  --tag       TAG     Image tag to push (default: v1.0.0)"
   echo "  --help              Show this help message and exit"
@@ -34,7 +34,7 @@ usage() {
 }
 
 APP_REPO_DIR="../spring-petclinic-microservices"
-REGION="eu-central-1"
+REGION="eu-north-1"
 ENVIRONMENT="dev"
 TAG="v1.0.0"
 
