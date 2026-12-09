@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: argocd-rbac-cm
+  namespace: argocd
+  labels:
+    app.kubernetes.io/name: argocd-rbac-cm
+    app.kubernetes.io/part-of: petclinic
+    app.kubernetes.io/managed-by: argocd
+data:
+  policy.csv: |
+    # Admin role: full access to all apps, clusters, settings
+    p, role:admin, *, *, *, allow
+
+    # Developer role: view all applications, sync/update dev applications only (no prod)
+    p, role:developer, applications, get, *, allow
+    p, role:developer, applications, sync, *-dev, allow
+    p, role:developer, applications, update, *-dev, allow
+  scopes: '[groups]'
