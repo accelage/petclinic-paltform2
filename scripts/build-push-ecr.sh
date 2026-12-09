@@ -119,10 +119,10 @@ for item in "${SERVICES[@]}"; do
 
   docker buildx build \
     --platform linux/arm64 \
-    --build-arg ARTIFACT_NAME="$jar_base_name" \
+    --build-arg ARTIFACT_NAME="spring-petclinic-${service}/target/$jar_base_name" \
     --build-arg EXPOSED_PORT="$port" \
     -f docker/Dockerfile \
-    "spring-petclinic-${service}/target" \
+    . \
     -t "${REGISTRY_PREFIX}/${service}:${TAG}" \
     --push
 
