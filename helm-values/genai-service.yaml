@@ -22,7 +22,7 @@ initContainers:
     command: ['sh', '-c', 'until wget -qO- http://discovery-server:8761/actuator/health; do sleep 5; done']
 resources:
   requests:
-    cpu: "110m"
+    cpu: "100m"
     memory: "128Mi"
   limits:
     cpu: "500m"
