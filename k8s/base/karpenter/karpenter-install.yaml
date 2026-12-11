@@ -1,0 +1,24 @@
+# ==============================================================================
+# Karpenter Installation via Helm (PETPLAT-73)
+# ==============================================================================
+#
+# Prerequisites: Ensure Karpenter controller IAM role, SQS queue, and instance profile
+# are provisioned via the Terraform karpenter module.
+#
+# Run the following Helm install command in your terminal:
+#
+#   helm upgrade --install karpenter oci://public.ecr.aws/karpenter/karpenter \
+#     --version 1.0.0 \
+#     --namespace kube-system \
+#     --set settings.clusterName=petclinic-dev \
+#     --set settings.interruptionQueue=petclinic-dev-karpenter-interruption \
+#     --set serviceAccount.annotations."eks\.amazonaws\.com/role-arn"=arn:aws:iam::789071561206:role/petclinic-dev-karpenter-role
+#
+# For production:
+#   helm upgrade --install karpenter oci://public.ecr.aws/karpenter/karpenter \
+#     --version 1.0.0 \
+#     --namespace kube-system \
+#     --set settings.clusterName=petclinic-prod \
+#     --set settings.interruptionQueue=petclinic-prod-karpenter-interruption \
+#     --set serviceAccount.annotations."eks\.amazonaws\.com/role-arn"=arn:aws:iam::789071561206:role/petclinic-prod-karpenter-role
+# ==============================================================================

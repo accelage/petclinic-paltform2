@@ -102,6 +102,27 @@ output "openai_secret_arn" {
 }
 
 output "eso_role_arn" {
-  description = "IAM role ARN for External Secrets Operator IRSA"
+  description = "IAM role ARN for External Secrets Operator IRsa"
   value       = module.secrets.eso_role_arn
+}
+
+# Karpenter Outputs
+output "cluster_name" {
+  description = "EKS cluster name"
+  value       = module.eks.cluster_name
+}
+
+output "karpenter_role_arn" {
+  description = "Karpenter controller IRSA role ARN"
+  value       = module.karpenter.karpenter_role_arn
+}
+
+output "karpenter_queue_name" {
+  description = "SQS interruption queue name"
+  value       = module.karpenter.karpenter_queue_name
+}
+
+output "karpenter_instance_profile_name" {
+  description = "Instance profile name for Karpenter nodes"
+  value       = module.karpenter.karpenter_instance_profile_name
 }

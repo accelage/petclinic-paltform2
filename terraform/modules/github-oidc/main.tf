@@ -67,7 +67,7 @@ resource "aws_iam_role_policy" "ecr_push" {
           "ecr:InitiateLayerUpload",
           "ecr:BatchGetImage",
           "ecr:PutImage"
-          
+
         ]
         Resource = "arn:aws:ecr:eu-north-1:789071561206:repository/petclinic-${var.environment}/*"
       }

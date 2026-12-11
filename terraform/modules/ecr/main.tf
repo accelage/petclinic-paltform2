@@ -46,9 +46,9 @@ resource "aws_ecr_lifecycle_policy" "policy" {
         rulePriority = 2
         description  = "Keep last 10 tagged images"
         selection = {
-          tagStatus     = "any"
-          countType     = "imageCountMoreThan"
-          countNumber   = 10
+          tagStatus   = "any"
+          countType   = "imageCountMoreThan"
+          countNumber = 10
         }
         action = {
           type = "expire"

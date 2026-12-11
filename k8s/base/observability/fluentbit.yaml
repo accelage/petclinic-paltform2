@@ -1,0 +1,139 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: fluentbit
+  namespace: monitoring
+  labels:
+    app.kubernetes.io/name: fluentbit
+    app.kubernetes.io/part-of: petclinic
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: fluentbit-read
+  labels:
+    app.kubernetes.io/name: fluentbit
+    app.kubernetes.io/part-of: petclinic
+rules:
+  - apiGroups: [""]
+    resources: ["namespaces", "pods", "pods/log", "nodes", "nodes/proxy"]
+    verbs: ["get", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: fluentbit-read
+  labels:
+    app.kubernetes.io/name: fluentbit
+    app.kubernetes.io/part-of: petclinic
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: fluentbit-read
+subjects:
+  - kind: ServiceAccount
+    name: fluentbit
+    namespace: monitoring
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: fluentbit-config
+  namespace: monitoring
+  labels:
+    app.kubernetes.io/name: fluentbit
+    app.kubernetes.io/part-of: petclinic
+data:
+  fluent-bit.conf: |
+    [SERVICE]
+      Flush         1
+      Log_Level     info
+      Daemon        off
+      Parsers_File  parsers.conf
+
+    [INPUT]
+      Name              tail
+      Tag               kube.*
+      Path              /var/log/containers/*.log
+      Parser            docker
+      DB                /var/log/flb_kube.db
+      Mem_Buf_Limit     5MB
+      Skip_Long_Lines   On
+      Refresh_Interval  10
+
+    [FILTER]
+      Name                kubernetes
+      Match               kube.*
+      Kube_URL            https://kubernetes.default.svc:443
+      Kube_CA_File        /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+      Kube_Token_File     /var/run/secrets/kubernetes.io/serviceaccount/token
+      Kube_Tag_Prefix     kube.var.log.containers.
+      Merge_Log           On
+      Keep_Log            Off
+      K8S-Logging.Parser  On
+      K8S-Logging.Exclude On
+
+    [OUTPUT]
+      Name            loki
+      Match           kube.*
+      Host            loki.monitoring.svc
+      Port            3100
+      Uri             /loki/api/v1/push
+      Tenant_id       ""
+      Line_Format     json
+      Labels          job=fluentbit
+  parsers.conf: |
+    [PARSER]
+      Name        docker
+      Format      json
+      Time_Key    time
+      Time_Format %Y-%m-%dT%H:%M:%S.%L
+      Time_Keep   On
+---
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: fluentbit
+  namespace: monitoring
+  labels:
+    app.kubernetes.io/name: fluentbit
+    app.kubernetes.io/part-of: petclinic
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: fluentbit
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: fluentbit
+    spec:
+      serviceAccountName: fluentbit
+      containers:
+        - name: fluentbit
+          image: cr.fluentbit.io/fluent/fluent-bit:2.2.0
+          imagePullPolicy: IfNotPresent
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 200Mi
+          volumeMounts:
+            - name: varlog
+              mountPath: /var/log
+            - name: varlibdockercontainers
+              mountPath: /var/lib/docker/containers
+              readOnly: true
+            - name: config
+              mountPath: /fluent-bit/etc/
+      volumes:
+        - name: varlog
+          hostPath:
+            path: /var/log
+        - name: varlibdockercontainers
+          hostPath:
+            path: /var/lib/docker/containers
+        - name: config
+          configMap:
+            name: fluentbit-config

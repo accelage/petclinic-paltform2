@@ -60,7 +60,7 @@ resource "aws_iam_role" "eso" {
 resource "aws_iam_policy" "eso" {
   name        = "petclinic-${var.environment}-eso-secrets-policy"
   description = "Allow reading petclinic secrets from Secrets Manager"
-  policy      = jsonencode({
+  policy = jsonencode({
     Version = "2012-10-17"
     Statement = [
       {

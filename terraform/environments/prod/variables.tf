@@ -148,3 +148,9 @@ variable "db_master_password" {
   sensitive   = true
   default     = ""
 }
+
+variable "budget_alert_email" {
+  description = "Email address for AWS Budget alerts"
+  type        = string
+  default     = "devops@petclinic.local"
+}

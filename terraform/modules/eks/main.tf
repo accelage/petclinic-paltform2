@@ -41,10 +41,10 @@ resource "aws_eks_cluster" "main" {
   version  = var.eks_cluster_version
 
   vpc_config {
-    subnet_ids              = var.subnet_ids
-    endpoint_public_access  = true
-    public_access_cidrs     = ["0.0.0.0/0"]
-    security_group_ids      = [var.cluster_sg_id]
+    subnet_ids             = var.subnet_ids
+    endpoint_public_access = true
+    public_access_cidrs    = ["0.0.0.0/0"]
+    security_group_ids     = [var.cluster_sg_id]
   }
 
   enabled_cluster_log_types = ["api", "audit", "authenticator"]
@@ -186,7 +186,7 @@ resource "aws_eks_node_group" "main" {
   tags = merge(
     var.tags,
     {
-      Name                                           = "petclinic-${var.environment}-nodes"
+      Name                                                 = "petclinic-${var.environment}-nodes"
       "kubernetes.io/cluster/petclinic-${var.environment}" = "owned"
     }
   )

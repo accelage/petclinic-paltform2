@@ -1,0 +1,86 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: petclinic-metric-alerts
+  namespace: monitoring
+  labels:
+    app.kubernetes.io/name: observability
+    app.kubernetes.io/part-of: petclinic
+spec:
+  groups:
+    - name: petclinic-service-alerts
+      rules:
+        - alert: ServiceDown
+          expr: up == 0
+          for: 1m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Service {{ $labels.job }} is down"
+            description: "{{ $labels.job }} has been down for more than 1 minute."
+
+        - alert: HighErrorRate
+          expr: rate(http_server_requests_seconds_count{status=~"5.."}[5m]) / rate(http_server_requests_seconds_count[5m]) > 0.05
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "High error rate on {{ $labels.job }}"
+            description: "Error rate is above 5% for the last 5 minutes."
+
+        - alert: HighLatency
+          expr: histogram_quantile(0.95, rate(http_server_requests_seconds_bucket[5m])) > 0.5
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "High latency on {{ $labels.job }}"
+            description: "p95 latency is greater than 500ms for the last 5 minutes."
+
+        - alert: PodRestartLoop
+          expr: increase(kube_pod_container_status_restarts_total[15m]) > 3
+          for: 0m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Pod restart loop detected for {{ $labels.pod }}"
+            description: "Container has restarted more than 3 times in the last 15 minutes."
+
+        - alert: HighMemoryUsage
+          expr: container_memory_working_set_bytes / container_spec_memory_limit_bytes > 0.8
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "High memory usage for {{ $labels.pod }}"
+            description: "Memory usage is above 80% of limit for 5 minutes."
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: petclinic-loki-alerts
+  namespace: monitoring
+  labels:
+    app.kubernetes.io/name: observability
+    app.kubernetes.io/part-of: petclinic
+spec:
+  groups:
+    - name: petclinic-log-alerts
+      rules:
+        - alert: LogErrorSpike
+          expr: rate({namespace=~"petclinic-.*"} |= "ERROR" [5m]) > 0.5
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Log error spike detected"
+            description: "Error log rate is elevated (> 0.5/s) for over 5 minutes."
+
+        - alert: JVMOutOfMemory
+          expr: count_over_time({namespace=~"petclinic-.*"} |= "OutOfMemoryError" [5m]) > 0
+          for: 0m
+          labels:
+            severity: critical
+          annotations:
+            summary: "JVM OutOfMemoryError detected"
+            description: "An OutOfMemoryError has been logged in namespace {{ $labels.namespace }}."

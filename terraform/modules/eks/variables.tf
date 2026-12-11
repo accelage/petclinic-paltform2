@@ -50,7 +50,7 @@ variable "eks_node_instance_type" {
 variable "eks_node_desired_size" {
   description = "Desired number of nodes in EKS node group"
   type        = number
-  default     = 2
+  default     = 8
 }
 
 variable "eks_node_min_size" {

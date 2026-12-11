@@ -38,6 +38,7 @@ resource "aws_subnet" "public" {
       Name                                                 = "petclinic-${var.environment}-public-${count.index + 1}"
       "kubernetes.io/cluster/petclinic-${var.environment}" = "shared"
       "kubernetes.io/role/elb"                             = "1"
+      "karpenter.sh/discovery"                             = "petclinic-${var.environment}"
     }
   )
 }
@@ -132,6 +133,7 @@ resource "aws_security_group" "eks_node" {
     {
       Name                                                 = "petclinic-${var.environment}-node-sg"
       "kubernetes.io/cluster/petclinic-${var.environment}" = "owned"
+      "karpenter.sh/discovery"                             = "petclinic-${var.environment}"
     }
   )
 }

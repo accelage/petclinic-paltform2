@@ -24,13 +24,13 @@ module "vpc" {
 module "eks" {
   source = "../../modules/eks"
 
-  project                = var.project
-  environment            = var.environment
-  aws_region             = var.aws_region
-  vpc_id                 = module.vpc.vpc_id
-  subnet_ids             = module.vpc.subnet_ids
-  cluster_sg_id          = module.vpc.eks_cluster_sg_id
-  node_sg_id             = module.vpc.eks_node_sg_id
+  project       = var.project
+  environment   = var.environment
+  aws_region    = var.aws_region
+  vpc_id        = module.vpc.vpc_id
+  subnet_ids    = module.vpc.subnet_ids
+  cluster_sg_id = module.vpc.eks_cluster_sg_id
+  node_sg_id    = module.vpc.eks_node_sg_id
 
   eks_cluster_version    = var.eks_cluster_version
   eks_node_instance_type = var.eks_node_instance_type
@@ -45,10 +45,10 @@ module "eks" {
 module "ecr" {
   source = "../../modules/ecr"
 
-  project         = var.project
-  environment     = var.environment
-  service_names   = var.service_names
-  tag_mutability  = "MUTABLE"
+  project        = var.project
+  environment    = var.environment
+  service_names  = var.service_names
+  tag_mutability = "MUTABLE"
 
   tags = {}
 }
@@ -106,4 +106,51 @@ module "secrets" {
   oidc_provider_url = module.eks.oidc_provider_url
 
   tags = {}
+}
+
+# Import Karpenter module
+module "karpenter" {
+  source = "../../modules/karpenter"
+
+  project           = var.project
+  environment       = var.environment
+  cluster_name      = module.eks.cluster_name
+  oidc_provider_arn = module.eks.oidc_provider_arn
+  oidc_provider_url = module.eks.oidc_provider_url
+  node_role_arn     = module.eks.node_role_arn
+
+  tags = {}
+}
+
+# AWS Budget Alert ($100 monthly, actual spend thresholds at 50%, 80%, 100%)
+resource "aws_budgets_budget" "monthly" {
+  name         = "petclinic-${var.environment}-monthly-budget"
+  budget_type  = "COST"
+  limit_amount = "100"
+  limit_unit   = "USD"
+  time_unit    = "MONTHLY"
+
+  notification {
+    comparison_operator        = "GREATER_THAN"
+    threshold                  = 50
+    threshold_type             = "PERCENTAGE"
+    notification_type          = "ACTUAL"
+    subscriber_email_addresses = [var.budget_alert_email]
+  }
+
+  notification {
+    comparison_operator        = "GREATER_THAN"
+    threshold                  = 80
+    threshold_type             = "PERCENTAGE"
+    notification_type          = "ACTUAL"
+    subscriber_email_addresses = [var.budget_alert_email]
+  }
+
+  notification {
+    comparison_operator        = "GREATER_THAN"
+    threshold                  = 100
+    threshold_type             = "PERCENTAGE"
+    notification_type          = "ACTUAL"
+    subscriber_email_addresses = [var.budget_alert_email]
+  }
 }
