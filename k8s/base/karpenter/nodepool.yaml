@@ -31,6 +31,8 @@ kind: EC2NodeClass
 metadata:
   name: default
 spec:
+  kubelet:
+    maxPods: 20
   role: petclinic-dev-eks-node-role
   amiSelectorTerms:
     - alias: al2023@latest
